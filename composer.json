@@ -8,8 +8,8 @@
   ],
   "license": "GPL-3.0",
   "config": {
-    "platform": {
-      "php": "7.0.30"
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
     }
   },
   "authors": [
@@ -24,18 +24,42 @@
       "Fei\\Service\\Mailer\\Client\\": "src"
     }
   },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "repositories": [
+    {
+      "type": "git",
+      "url": "https://github.com/flash-global/api-client.git"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/flash-global/entities.git"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/flash-global/logger-common.git"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/flash-global/logger-client.git"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/flash-global/mailer-common.git"
+    }
+  ],
   "require": {
-    "php": ">=7.0",
-    "fei/mailer-common": "^1.0.18",
-    "fei/api-client": "^1.2.7",
-    "fei/logger-client": "^1.2.11",
-    "zendframework/zend-json": "^2.4.9",
-    "egulias/email-validator": "^2.1"
+    "php": "^8.4",
+    "fei/mailer-common": "dev-migration-php-8.5",
+    "fei/api-client": "dev-migration-php-8.5",
+    "fei/logger-client": "dev-migration-php-8.5",
+    "laminas/laminas-json": "^3.8",
+    "egulias/email-validator": "^4.0"
   },
   "require-dev": {
-    "codeception/codeception": "^2.2",
-    "squizlabs/php_codesniffer": "3.*",
-    "codeception/phpunit-wrapper": "^6.8.2",
-    "phpunit/phpunit": "^6.5.14"
+    "codeception/codeception": "^5.1",
+    "codeception/module-asserts": "^3.0",
+    "phpcompatibility/php-compatibility": "^10.0@alpha",
+    "squizlabs/php_codesniffer": "^3.13 || ^4.0"
   }
 }
