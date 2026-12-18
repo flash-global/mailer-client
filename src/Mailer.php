@@ -10,13 +10,17 @@ use Fei\Service\Logger\Client\Logger;
 use Fei\Service\Logger\Entity\Notification;
 use Fei\Service\Mailer\Entity\Mail;
 use Fei\Service\Mailer\Validator\MailValidator;
-use Zend\Json\Json;
+use Laminas\Json\Json;
 
 /**
  * Class Mailer
  *
+ * The option OPTION_LOG_MAIL_SENT has no declared property: setting it creates a dynamic property,
+ * hence the AllowDynamicProperties attribute (dynamic properties are deprecated since PHP 8.2).
+ *
  * @package Fei\Service\Mailer\Client
  */
+#[\AllowDynamicProperties]
 class Mailer extends AbstractApiClient
 {
 
@@ -318,7 +322,7 @@ class Mailer extends AbstractApiClient
      */
     protected function isUtf8($str)
     {
-        return mb_check_encoding($str, 'UTF-8');
+        return mb_check_encoding((string) $str, 'UTF-8');
     }
 
     /**
@@ -330,7 +334,7 @@ class Mailer extends AbstractApiClient
      */
     protected function convertStrToUtf8($str)
     {
-        $encoding = mb_detect_encoding($str, $this->encodings, true);
+        $encoding = $this->detectEncoding($str);
         if ($encoding === false) {
             throw new \LogicException(sprintf('Unable to detect encoding of `%s`', $str));
         }
@@ -340,6 +344,34 @@ class Mailer extends AbstractApiClient
         }
 
         return $str;
+    }
+
+    /**
+     * Detect the encoding of a string the way mb_detect_encoding($str, $this->encodings, true) did before PHP 8.1:
+     * the first encoding of the list accepting the string wins (order matter). Since PHP 8.1 that function returns
+     * the "most probable" encoding of the list instead, which converts Western European strings as if they were
+     * Japanese or Cyrillic.
+     *
+     * @param string $str
+     *
+     * @return string|false
+     */
+    protected function detectEncoding($str)
+    {
+        foreach ($this->encodings as $encoding) {
+            if (strcasecmp($encoding, 'Windows-1252') === 0) {
+                // Before PHP 8.1, Windows-1252 was only detected for strings made of bytes 0x80 to 0x9F
+                $match = preg_match('/\A[\x80-\x9F]+\z/', $str) === 1;
+            } else {
+                $match = mb_check_encoding($str, $encoding);
+            }
+
+            if ($match) {
+                return $encoding;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -16,6 +16,8 @@ use Fei\Service\Mailer\Entity\Mail;
  */
 class PricerMailerTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testEmailDelimiterAccessors()
     {
         $mailer = new PricerMailer();
