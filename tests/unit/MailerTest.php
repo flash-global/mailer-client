@@ -11,6 +11,8 @@ use Fei\Service\Mailer\Entity\Mail;
 
 class MailerTest extends Unit
 {
+    use \LegacyAttributeAssertions;
+
     public function testLogger()
     {
         $mailer = new Mailer();
@@ -24,10 +26,13 @@ class MailerTest extends Unit
     {
         $mailer = new Mailer();
 
-        $mailer->addCallbackBeforeValidation(function () {});
-        $mailer->addCallbackBeforeValidation(function () {});
+        $first = function () {};
+        $second = function () {};
 
-        $this->assertEquals([function () {}, function (){}], $mailer->getCallbackBeforeValidation());
+        $mailer->addCallbackBeforeValidation($first);
+        $mailer->addCallbackBeforeValidation($second);
+
+        $this->assertSame([$first, $second], $mailer->getCallbackBeforeValidation());
         $this->assertAttributeEquals($mailer->getCallbackBeforeValidation(), 'callbackBeforeValidation', $mailer);
     }
 
@@ -49,14 +54,15 @@ class MailerTest extends Unit
     {
         $mailer = new Mailer();
 
-        $mailer->addCallbackBeforeValidation(function () {$i = 0;});
-        $mailer->addCallbackBeforeValidation(function () {$i = 1;});
-        $mailer->addFirstCallbackBeforeValidation(function () {$i = -1;});
+        $zero = function () {$i = 0;};
+        $one = function () {$i = 1;};
+        $minusOne = function () {$i = -1;};
 
-        $this->assertEquals(
-            [function () {$i = -1;}, function (){$i = 0;}, function () {$i = 1;}],
-            $mailer->getCallbackBeforeValidation()
-        );
+        $mailer->addCallbackBeforeValidation($zero);
+        $mailer->addCallbackBeforeValidation($one);
+        $mailer->addFirstCallbackBeforeValidation($minusOne);
+
+        $this->assertSame([$minusOne, $zero, $one], $mailer->getCallbackBeforeValidation());
     }
 
     public function testExecuteCallbackBeforeValidation()
