@@ -24,8 +24,6 @@
       "Fei\\Service\\Mailer\\Client\\": "src"
     }
   },
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "repositories": [
     {
       "type": "git",
@@ -50,9 +48,9 @@
   ],
   "require": {
     "php": "^8.4",
-    "fei/mailer-common": "dev-migration-php-8.5",
-    "fei/api-client": "dev-migration-php-8.5",
-    "fei/logger-client": "dev-migration-php-8.5",
+    "fei/mailer-common": "^2.0",
+    "fei/api-client": "^3.0",
+    "fei/logger-client": "^2.0",
     "laminas/laminas-json": "^3.8",
     "egulias/email-validator": "^4.0"
   },
